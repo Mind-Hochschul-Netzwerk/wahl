@@ -1,0 +1,25 @@
+services:
+  beleniosbase:
+    # image: beleniosbase
+    build:
+      context: belenios
+      dockerfile: contrib/docker/gitlab-ci.Dockerfile
+      target: beleniosbase
+  app:
+    # image: wahltool
+    build:
+      dockerfile: wahltool.Dockerfile
+      additional_contexts:
+        base_image: service:beleniosbase
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.${SERVICENAME}.middlewares=secheader@file
+      # - traefik.http.routers.${SERVICENAME}.rule=Host(`${DOMAINNAME}.${DOMAINNAME}`)
+      - traefik.http.routers.${SERVICENAME}.rule=Host(`wahl.docker.local`)
+    expose:
+      - "8001"
+
+networks:
+  traefik:
+    name: traefik
+    external: true
